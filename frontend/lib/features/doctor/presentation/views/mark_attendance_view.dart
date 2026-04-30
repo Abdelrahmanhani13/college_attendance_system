@@ -8,6 +8,8 @@ import 'package:college_attendance_app/features/doctor/presentation/cubit/doctor
 import 'package:college_attendance_app/features/student/data/models/course_model.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:college_attendance_app/core/utils/date_formatter.dart';
+import 'package:google_fonts/google_fonts.dart';
 
 /// Screen where the doctor marks attendance for students.
 class MarkAttendanceView extends StatelessWidget {
@@ -102,6 +104,7 @@ class _MarkAttendanceBodyState extends State<_MarkAttendanceBody> {
   }
 }
 
+
 class _StudentsList extends StatelessWidget {
   const _StudentsList({
     required this.students,
@@ -122,23 +125,43 @@ class _StudentsList extends StatelessWidget {
         // ── Date Header ──
         Container(
           margin: const EdgeInsets.fromLTRB(16, 16, 16, 8),
-          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+          padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
           decoration: BoxDecoration(
             color: AppColors.cardBg,
-            borderRadius: BorderRadius.circular(12),
+            borderRadius: BorderRadius.circular(20),
+            border: Border.all(color: Colors.white.withValues(alpha: 0.05)),
           ),
           child: Row(
             children: [
-              const Icon(Icons.calendar_today_rounded,
-                  color: AppColors.accent, size: 20),
-              const SizedBox(width: 10),
-              Text(
-                'Date: ${DateTime.now().toString().substring(0, 10)}',
-                style: const TextStyle(
-                  fontSize: 15,
-                  fontWeight: FontWeight.w600,
-                  color: AppColors.textPrimary,
+              Container(
+                padding: const EdgeInsets.all(8),
+                decoration: BoxDecoration(
+                  color: AppColors.primary.withValues(alpha: 0.1),
+                  shape: BoxShape.circle,
                 ),
+                child: const Icon(Icons.calendar_today_rounded,
+                    color: AppColors.primary, size: 18),
+              ),
+              const SizedBox(width: 14),
+              Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    'Recording Attendance for:',
+                    style: GoogleFonts.outfit(
+                      fontSize: 12,
+                      color: AppColors.textSecondary,
+                    ),
+                  ),
+                  Text(
+                    DateFormatter.formatReadableDate(DateTime.now().toIso8601String()),
+                    style: GoogleFonts.outfit(
+                      fontSize: 16,
+                      fontWeight: FontWeight.w700,
+                      color: AppColors.textPrimary,
+                    ),
+                  ),
+                ],
               ),
             ],
           ),
@@ -195,7 +218,7 @@ class _StudentAttendanceCard extends StatelessWidget {
       decoration: BoxDecoration(
         color: AppColors.cardBg,
         borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: AppColors.primary.withOpacity(0.1)),
+        border: Border.all(color: AppColors.primary.withValues(alpha: 0.1)),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -204,7 +227,7 @@ class _StudentAttendanceCard extends StatelessWidget {
           Row(
             children: [
               CircleAvatar(
-                backgroundColor: AppColors.primary.withOpacity(0.2),
+                backgroundColor: AppColors.primary.withValues(alpha: 0.2),
                 child: Text(
                   student.name.isNotEmpty ? student.name[0].toUpperCase() : '?',
                   style: const TextStyle(

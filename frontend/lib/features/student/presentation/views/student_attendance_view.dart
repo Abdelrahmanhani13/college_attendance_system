@@ -8,6 +8,8 @@ import 'package:college_attendance_app/features/student/presentation/cubit/stude
 import 'package:college_attendance_app/features/student/presentation/cubit/student_state.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:college_attendance_app/core/utils/date_formatter.dart';
+import 'package:google_fonts/google_fonts.dart';
 
 /// Shows attendance records for a specific course.
 class StudentAttendanceView extends StatelessWidget {
@@ -151,6 +153,7 @@ class _StatItem extends StatelessWidget {
   }
 }
 
+
 class _AttendanceCard extends StatelessWidget {
   const _AttendanceCard({required this.record});
   final AttendanceModel record;
@@ -170,33 +173,70 @@ class _AttendanceCard extends StatelessWidget {
             : Icons.cancel_rounded;
 
     return Container(
-      margin: const EdgeInsets.only(bottom: 10),
-      padding: const EdgeInsets.all(16),
+      margin: const EdgeInsets.only(bottom: 12),
+      padding: const EdgeInsets.all(18),
       decoration: BoxDecoration(
         color: AppColors.cardBg,
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: statusColor.withOpacity(0.2)),
+        borderRadius: BorderRadius.circular(20),
+        border: Border.all(color: Colors.white.withValues(alpha: 0.05)),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withValues(alpha: 0.2),
+            blurRadius: 10,
+            offset: const Offset(0, 4),
+          ),
+        ],
       ),
       child: Row(
         children: [
-          Icon(statusIcon, color: statusColor, size: 28),
-          const SizedBox(width: 14),
+          Container(
+            padding: const EdgeInsets.all(10),
+            decoration: BoxDecoration(
+              color: statusColor.withValues(alpha: 0.1),
+              shape: BoxShape.circle,
+            ),
+            child: Icon(statusIcon, color: statusColor, size: 24),
+          ),
+          const SizedBox(width: 16),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  record.date,
-                  style: const TextStyle(
-                    fontSize: 15,
+                  DateFormatter.formatReadableDate(record.date),
+                  style: GoogleFonts.outfit(
+                    fontSize: 16,
                     fontWeight: FontWeight.w600,
                     color: AppColors.textPrimary,
                   ),
                 ),
-                const SizedBox(height: 2),
-                Text(
-                  record.status[0].toUpperCase() + record.status.substring(1),
-                  style: TextStyle(fontSize: 13, color: statusColor),
+                const SizedBox(height: 4),
+                Row(
+                  children: [
+                    Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+                      decoration: BoxDecoration(
+                        color: statusColor.withValues(alpha: 0.1),
+                        borderRadius: BorderRadius.circular(6),
+                      ),
+                      child: Text(
+                        record.status[0].toUpperCase() + record.status.substring(1),
+                        style: GoogleFonts.outfit(
+                          fontSize: 12,
+                          fontWeight: FontWeight.w700,
+                          color: statusColor,
+                        ),
+                      ),
+                    ),
+                    const SizedBox(width: 8),
+                    Text(
+                      DateFormatter.getDayName(record.date),
+                      style: GoogleFonts.outfit(
+                        fontSize: 12,
+                        color: AppColors.textTertiary,
+                      ),
+                    ),
+                  ],
                 ),
               ],
             ),

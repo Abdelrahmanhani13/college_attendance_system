@@ -1,8 +1,9 @@
 import 'dart:math';
 import 'package:flutter/material.dart';
-
 import '../theme/app_colors.dart';
 
+/// Ultra-high performance animated background with a sophisticated "Nebula" effect.
+/// Uses a optimized CustomPainter and subtle layering for a premium feel.
 class AnimatedBackground extends StatefulWidget {
   final Widget child;
 
@@ -21,7 +22,7 @@ class _AnimatedBackgroundState extends State<AnimatedBackground>
     super.initState();
     _controller = AnimationController(
       vsync: this,
-      duration: const Duration(seconds: 15),
+      duration: const Duration(seconds: 25), // Slower, more subtle motion
     )..repeat();
   }
 
@@ -35,30 +36,32 @@ class _AnimatedBackgroundState extends State<AnimatedBackground>
   Widget build(BuildContext context) {
     return Stack(
       children: [
+        // ── Deep Base Layer ──
         Positioned.fill(
-          child: Container(
-            color: AppColors.scaffoldBg,
-          ),
+          child: Container(color: AppColors.scaffoldBg),
         ),
+
+        // ── Animated Nebula Layer ──
         Positioned.fill(
           child: AnimatedBuilder(
             animation: _controller,
             builder: (context, _) {
               return CustomPaint(
-                painter: _BackgroundPainter(_controller.value),
+                painter: _NebulaPainter(_controller.value),
               );
             },
           ),
         ),
-        // Add a blur filter over the shapes
+
+        // ── Soft Glass Overlay ──
         Positioned.fill(
           child: Container(
             decoration: BoxDecoration(
               gradient: LinearGradient(
                 colors: [
-                  AppColors.scaffoldBg.withOpacity(0.8),
-                  AppColors.scaffoldBg.withOpacity(0.3),
-                  AppColors.scaffoldBg.withOpacity(0.8),
+                  AppColors.scaffoldBg.withValues(alpha: 0.4),
+                  Colors.transparent,
+                  AppColors.scaffoldBg.withValues(alpha: 0.4),
                 ],
                 begin: Alignment.topCenter,
                 end: Alignment.bottomCenter,
@@ -66,51 +69,67 @@ class _AnimatedBackgroundState extends State<AnimatedBackground>
             ),
           ),
         ),
+
+        // ── Content Layer ──
         Positioned.fill(child: widget.child),
       ],
     );
   }
 }
 
-class _BackgroundPainter extends CustomPainter {
-  final double animationValue;
+class _NebulaPainter extends CustomPainter {
+  final double progress;
 
-  _BackgroundPainter(this.animationValue);
+  _NebulaPainter(this.progress);
 
   @override
   void paint(Canvas canvas, Size size) {
-    final paint1 = Paint()
-      ..color = AppColors.primary.withOpacity(0.15)
+    final paint = Paint()
       ..style = PaintingStyle.fill
-      ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 50);
+      ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 80); // Softer blur
 
-    final paint2 = Paint()
-      ..color = AppColors.accent.withOpacity(0.15)
-      ..style = PaintingStyle.fill
-      ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 50);
+    // Blob 1: Indigo
+    _drawBlob(
+      canvas,
+      size,
+      paint..color = AppColors.primary.withValues(alpha: 0.12),
+      Offset(
+        size.width * (0.2 + 0.1 * sin(progress * 2 * pi)),
+        size.height * (0.3 + 0.1 * cos(progress * 2 * pi)),
+      ),
+      size.width * 0.6,
+    );
 
-    final paint3 = Paint()
-      ..color = AppColors.accentRed.withOpacity(0.1)
-      ..style = PaintingStyle.fill
-      ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 50);
+    // Blob 2: Violet/Purple
+    _drawBlob(
+      canvas,
+      size,
+      paint..color = const Color(0xFF8B5CF6).withValues(alpha: 0.08),
+      Offset(
+        size.width * (0.8 + 0.15 * cos(progress * 2 * pi)),
+        size.height * (0.7 + 0.1 * sin(progress * 2 * pi)),
+      ),
+      size.width * 0.7,
+    );
 
-    // Use math.sin and math.cos to create smooth circular/elliptical motion
-    final cx1 = size.width * 0.2 + size.width * 0.3 * sin(animationValue * 2 * pi);
-    final cy1 = size.height * 0.3 + size.height * 0.2 * cos(animationValue * 2 * pi);
+    // Blob 3: Accent/Emerald
+    _drawBlob(
+      canvas,
+      size,
+      paint..color = AppColors.accent.withValues(alpha: 0.05),
+      Offset(
+        size.width * (0.5 + 0.2 * sin(progress * pi)),
+        size.height * (0.5 + 0.2 * cos(progress * pi)),
+      ),
+      size.width * 0.5,
+    );
+  }
 
-    final cx2 = size.width * 0.8 + size.width * 0.2 * cos(animationValue * 2 * pi);
-    final cy2 = size.height * 0.7 + size.height * 0.3 * sin(animationValue * 2 * pi);
-
-    final cx3 = size.width * 0.5 + size.width * 0.4 * sin(animationValue * pi);
-    final cy3 = size.height * 0.5 + size.height * 0.4 * cos(animationValue * 2 * pi);
-
-    canvas.drawCircle(Offset(cx1, cy1), size.width * 0.4, paint1);
-    canvas.drawCircle(Offset(cx2, cy2), size.width * 0.35, paint2);
-    canvas.drawCircle(Offset(cx3, cy3), size.width * 0.45, paint3);
+  void _drawBlob(Canvas canvas, Size size, Paint paint, Offset center, double radius) {
+    canvas.drawCircle(center, radius, paint);
   }
 
   @override
-  bool shouldRepaint(covariant _BackgroundPainter oldDelegate) {
-    return oldDelegate.animationValue != animationValue;
-  }
+  bool shouldRepaint(covariant _NebulaPainter oldDelegate) =>
+      oldDelegate.progress != progress;
 }

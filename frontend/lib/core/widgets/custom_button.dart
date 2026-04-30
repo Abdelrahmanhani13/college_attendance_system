@@ -1,7 +1,8 @@
 import 'package:college_attendance_app/core/theme/app_colors.dart';
 import 'package:flutter/material.dart';
+import 'package:google_fonts/google_fonts.dart';
 
-/// Premium gradient button with loading state support.
+/// Ultra-premium gradient button with loading state and haptic-ready interactions.
 class CustomButton extends StatelessWidget {
   const CustomButton({
     super.key,
@@ -11,7 +12,7 @@ class CustomButton extends StatelessWidget {
     this.gradient,
     this.icon,
     this.width,
-    this.height = 54,
+    this.height = 60,
   });
 
   final String text;
@@ -24,30 +25,35 @@ class CustomButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
+    final bool isEnabled = onPressed != null && !isLoading;
+
+    return AnimatedContainer(
+      duration: const Duration(milliseconds: 200),
       width: width ?? double.infinity,
       height: height,
       decoration: BoxDecoration(
-        gradient: onPressed != null
+        gradient: isEnabled
             ? (gradient ?? AppColors.primaryGradient)
             : null,
-        color: onPressed == null ? AppColors.textHint.withOpacity(0.3) : null,
-        borderRadius: BorderRadius.circular(14),
-        boxShadow: onPressed != null
+        color: !isEnabled ? AppColors.textHint.withValues(alpha: 0.2) : null,
+        borderRadius: BorderRadius.circular(18),
+        boxShadow: isEnabled
             ? [
                 BoxShadow(
-                  color: AppColors.primary.withOpacity(0.3),
-                  blurRadius: 12,
-                  offset: const Offset(0, 4),
+                  color: (gradient?.colors.first ?? AppColors.primary).withValues(alpha: 0.4),
+                  blurRadius: 16,
+                  offset: const Offset(0, 6),
                 ),
               ]
-            : null,
+            : [],
       ),
       child: Material(
         color: Colors.transparent,
         child: InkWell(
-          onTap: isLoading ? null : onPressed,
-          borderRadius: BorderRadius.circular(14),
+          onTap: isEnabled ? onPressed : null,
+          borderRadius: BorderRadius.circular(18),
+          splashColor: Colors.white.withValues(alpha: 0.1),
+          highlightColor: Colors.white.withValues(alpha: 0.05),
           child: Center(
             child: isLoading
                 ? const SizedBox(
@@ -55,22 +61,22 @@ class CustomButton extends StatelessWidget {
                     height: 24,
                     child: CircularProgressIndicator(
                       color: Colors.white,
-                      strokeWidth: 2.5,
+                      strokeWidth: 3,
                     ),
                   )
                 : Row(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
                       if (icon != null) ...[
-                        Icon(icon, color: Colors.white, size: 20),
-                        const SizedBox(width: 10),
+                        Icon(icon, color: Colors.white, size: 22),
+                        const SizedBox(width: 12),
                       ],
                       Text(
                         text,
-                        style: const TextStyle(
+                        style: GoogleFonts.outfit(
                           color: Colors.white,
-                          fontSize: 16,
-                          fontWeight: FontWeight.w600,
+                          fontSize: 17,
+                          fontWeight: FontWeight.w700,
                           letterSpacing: 0.5,
                         ),
                       ),

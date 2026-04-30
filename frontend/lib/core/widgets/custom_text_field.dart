@@ -1,7 +1,8 @@
 import 'package:college_attendance_app/core/theme/app_colors.dart';
 import 'package:flutter/material.dart';
+import 'package:google_fonts/google_fonts.dart';
 
-/// Styled text field with icon prefix and optional suffix.
+/// Professional styled text field with refined typography and theme integration.
 class CustomTextField extends StatelessWidget {
   const CustomTextField({
     super.key,
@@ -35,14 +36,15 @@ class CustomTextField extends StatelessWidget {
       validator: validator,
       onChanged: onChanged,
       enabled: enabled,
-      style: const TextStyle(
+      style: GoogleFonts.outfit(
         color: AppColors.textPrimary,
-        fontSize: 15,
+        fontSize: 16,
+        fontWeight: FontWeight.w500,
       ),
       decoration: InputDecoration(
         hintText: hintText,
         prefixIcon: prefixIcon != null
-            ? Icon(prefixIcon, color: AppColors.textHint, size: 22)
+            ? Icon(prefixIcon, size: 22)
             : null,
         suffixIcon: suffixIcon,
       ),
